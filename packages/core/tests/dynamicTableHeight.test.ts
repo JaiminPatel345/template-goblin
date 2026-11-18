@@ -12,6 +12,7 @@ import type {
   TemplateManifest,
 } from '@template-goblin/types'
 import { makeManifest } from './helpers/fixtures.js'
+import { parsePdfGeometry, pageText } from './helpers/pdfGeometry.js'
 
 const TEST_DIR = join(tmpdir(), 'tg-test-dyn-height-' + Date.now())
 
@@ -701,5 +702,97 @@ describe('Table Height Modes (fixed, single_page_dynamic, multipage)', () => {
 
     // 1 page for table + 1 page for large trailing element = 2 pages
     expect(pdfDoc.getPageCount()).toBe(2)
+  })
+
+  it('multipage: renders element next to table (same Y axis) on the same start page alongside table', async () => {
+    const pageHeight = 500
+    // Table at x=50, y=50, width=250, height=100.
+    // Aside text next to table at x=320, y=50 (exact same Y axis!).
+    // Trailing text below table at x=50, y=420.
+    const manifest = makeManifest({
+      meta: { ...makeManifest().meta, width: 500, height: pageHeight, maxPages: 1 },
+      fields: [
+        createTableField('tbl', 'items', 'multipage', {
+          x: 50,
+          y: 50,
+          width: 250,
+          height: 100,
+        }),
+        createTextField('asideText', 'sidebarLabel', 320, 50),
+        createTextField('trailingText', 'footerLabel', 50, 420),
+      ],
+    })
+
+    const path = writeTgbl('multipage-same-y-aside.tgbl', manifest)
+    const template = await loadTemplate(path)
+
+    // 30 rows span across 2 pages
+    const rows = Array.from({ length: 30 }, (_, i) => ({ col1: `Item ${i}`, col2: `Val ${i}` }))
+    const data: InputJSON = {
+      texts: {
+        sidebarLabel: 'Customer Sidebar Info',
+        footerLabel: 'Final Footer Note',
+      },
+      tables: { items: rows },
+      images: {},
+    }
+
+    const pdfBuf = await generatePDF(template, data)
+    const pdfDoc = await PDFLibDocument.load(pdfBuf)
+
+    expect(pdfDoc.getPageCount()).toBe(2)
+
+    const pages = await parsePdfGeometry(pdfBuf)
+    expect(pages.length).toBe(2)
+
+    // Page 1 MUST contain the adjacent sidebar text rendered alongside the table
+    const page1Text = pageText(pages[0]!)
+    expect(page1Text).toContain('Customer Sidebar Info')
+    expect(page1Text).toContain('Item 0')
+    // Page 1 MUST NOT contain the trailing footer note
+    expect(page1Text).not.toContain('Final Footer Note')
+
+    // Page 2 MUST contain the continuation table rows and the trailing footer note
+    const page2Text = pageText(pages[1]!)
+    expect(page2Text).toContain('Final Footer Note')
+    expect(page2Text).toContain('Item 29')
+    // Page 2 MUST NOT repeat the sidebar text
+    expect(page2Text).not.toContain('Customer Sidebar Info')
+  })
+
+  it('multipage: renders element to the left of table on the same start page alongside table', async () => {
+    const pageHeight = 500
+    // Left text at x=5, y=60, width=40.
+    // Table at x=50, y=50, width=400, height=100.
+    const manifest = makeManifest({
+      meta: { ...makeManifest().meta, width: 500, height: pageHeight, maxPages: 1 },
+      fields: [
+        createTableField('tbl', 'items', 'multipage', {
+          x: 50,
+          y: 50,
+          width: 400,
+          height: 100,
+        }),
+        createTextField('leftText', 'leftLabel', 5, 60, 40, 30),
+      ],
+    })
+
+    const path = writeTgbl('multipage-left-aside.tgbl', manifest)
+    const template = await loadTemplate(path)
+
+    const rows = Array.from({ length: 30 }, (_, i) => ({ col1: `Item ${i}`, col2: `Val ${i}` }))
+    const data: InputJSON = {
+      texts: { leftLabel: 'Side' },
+      tables: { items: rows },
+      images: {},
+    }
+
+    const pdfBuf = await generatePDF(template, data)
+    const pages = await parsePdfGeometry(pdfBuf)
+
+    // Left rail text MUST appear on page 1 alongside table
+    expect(pageText(pages[0]!)).toContain('Side')
+    // Must not appear on page 2
+    expect(pageText(pages[1]!)).not.toContain('Side')
   })
 })

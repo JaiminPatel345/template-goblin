@@ -14,7 +14,7 @@ import { renderBackground } from './background.js'
  * Render fields on a page containing a multi-page dynamic table.
  *
  * Rules:
- * 1. Fields strictly above the table on canvas render on the start page before the table.
+ * 1. Fields strictly above or horizontally beside the table on canvas render on the start page alongside the table.
  * 2. The table renders across start page and continuation pages using full available height.
  * 3. Fields after the table on canvas render on the page where the table finishes if space is available.
  * 4. Only if remaining space on the final table page is insufficient does a new page get added.
@@ -48,9 +48,20 @@ export function renderPageFieldsWithMultipageTable(
 ): void {
   const tableTop = multipageTable.y
   const tableBottom = multipageTable.y + multipageTable.height
+  const tableLeft = multipageTable.x
+  const tableRight = multipageTable.x + multipageTable.width
 
-  const beforeTable = sortedFields.filter((f) => f.id !== multipageTable.id && f.y < tableTop)
-  const afterTable = sortedFields.filter((f) => f.id !== multipageTable.id && f.y >= tableTop)
+  // A field belongs on the initial page if:
+  // 1. It is strictly above the table on canvas, OR
+  // 2. It is horizontally adjacent (next to) the table on canvas starting before tableBottom.
+  const isStartPageField = (f: FieldDefinition): boolean => {
+    if (f.y < tableTop) return true
+    const isBesideTable = f.x + f.width <= tableLeft + 2 || f.x >= tableRight - 2
+    return isBesideTable && (f.y <= tableTop || f.y < tableBottom)
+  }
+
+  const beforeTable = sortedFields.filter((f) => f.id !== multipageTable.id && isStartPageField(f))
+  const afterTable = sortedFields.filter((f) => f.id !== multipageTable.id && !isStartPageField(f))
 
   // 1. Fields above the table render on the start page
   for (const field of beforeTable) {
