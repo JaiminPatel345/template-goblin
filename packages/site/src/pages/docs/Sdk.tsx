@@ -45,6 +45,17 @@ try {
   }
 }`
 
+const MULTIPAGE_OPTIONS = `import { loadTemplate, generatePDF } from 'template-goblin'
+
+const template = await loadTemplate('./statement.tgbl')
+
+// Multi-page tables dynamically expand across pages to fit all rows.
+// By default, generation has a safety ceiling of 500 pages.
+// To generate large reports exceeding 500 pages, raise or remove the ceiling:
+const pdf = await generatePDF(template, data, {
+  maxRenderPages: 1000, // or Infinity for unlimited pages
+})`
+
 const ERROR_ROWS: [string, string][] = [
   ['FILE_NOT_FOUND', '.tgbl path does not exist'],
   ['INVALID_FORMAT', 'File is not a valid ZIP, or an image’s bytes are unreadable'],
@@ -53,9 +64,22 @@ const ERROR_ROWS: [string, string][] = [
   ['MISSING_ASSET', 'A referenced font or image is not in the archive'],
   ['MISSING_REQUIRED_FIELD', 'A required field has no value in the input JSON'],
   ['INVALID_DATA_TYPE', 'Wrong type for a field (e.g. string where an array is expected)'],
-  ['MAX_PAGES_EXCEEDED', 'A multi-page table needs more pages than maxPages allows'],
+  ['INVALID_TABLE_ROW', 'A table row does not match the table’s column schema'],
+  ['MAX_PAGES_EXCEEDED', 'A multi-page table needs more pages than maxRenderPages allows'],
   ['FONT_LOAD_FAILED', 'A font file is corrupt or invalid'],
   ['PDF_GENERATION_FAILED', 'PDFKit raised an error while rendering'],
+  ['SAVE_FAILED', 'Writing or packaging the .tgbl archive failed'],
+  ['INVALID_SOURCE_MODE', 'Field source.mode is missing or not "static" | "dynamic"'],
+  ['INVALID_STATIC_VALUE', 'Static field value has the wrong shape for its field type'],
+  ['MISSING_STATIC_IMAGE_FILE', 'Static image filename is missing from images/ in the archive'],
+  [
+    'MISSING_PLACEHOLDER_IMAGE_FILE',
+    'Dynamic image placeholder filename is missing from placeholders/',
+  ],
+  ['INVALID_DYNAMIC_SOURCE', 'Dynamic field source is missing a valid jsonKey or placeholder'],
+  ['DUPLICATE_JSON_KEY', 'Two dynamic fields or hyperlinks share the same jsonKey'],
+  ['FIELD_OVERLAPS_BAND', 'A body field overlaps the enabled header or footer band'],
+  ['PAGE_NUMBER_PLACEMENT_INVALID', 'pageNumber placement points to a disabled header/footer'],
   ['INVALID_ARGUMENT', 'An argument passed to a library function was invalid'],
 ]
 
@@ -120,12 +144,32 @@ export function Sdk() {
             'Check input JSON against the template; returns { valid, errors }.',
           ],
           [
+            <code>validateManifest(manifest)</code>,
+            'Validate a TemplateManifest against schema, band, and global jsonKey rules.',
+          ],
+          [
+            <code>prepareTemplate(template)</code>,
+            'Pre-render static layers once into a reusable PreparedTemplate.',
+          ],
+          [
+            <code>generatePreparedPDF(prepared, data, opts?)</code>,
+            'High-speed render using a PreparedTemplate.',
+          ],
+          [
             <code>readManifest(path)</code>,
             'Read only the manifest (no assets) — fast for listing or validation.',
           ],
           [
             <code>saveTemplate(manifest, assets, path)</code>,
             'Write a .tgbl ZIP from a manifest + assets.',
+          ],
+          [
+            <code>collectReferencedImageAssets(manifest)</code>,
+            'List all static and placeholder image filenames referenced by a manifest.',
+          ],
+          [
+            <code>subsetTemplateFonts(manifest, fonts)</code>,
+            'Subset embedded TTF fonts to only the Unicode code points used by static text.',
           ],
         ]}
       />
@@ -144,8 +188,29 @@ export function Sdk() {
             <code>6</code>,
             'Max concurrent image resolutions per call.',
           ],
+          [
+            <code>maxRenderPages</code>,
+            <code>500</code>,
+            'Maximum continuation pages rendered by multi-page tables. Pass e.g. 1000 or Infinity to adjust.',
+          ],
         ]}
       />
+
+      <h3>Multi-page tables & large documents</h3>
+      <p>
+        When a table is set to <strong>Multi-Page</strong> (<code>heightMode: 'multipage'</code>),
+        TemplateGoblin dynamically spawns continuation pages to accommodate all rows without
+        truncation. Trailing elements on the same page are automatically staged on the table's final
+        continuation page, and subsequent pages defined in the manifest append strictly after the
+        table finishes.
+      </p>
+      <p>
+        To prevent accidental out-of-memory errors from infinite loops or runaway row counts,
+        multi-page rendering applies a safety ceiling of <strong>500 pages</strong> by default (
+        <code>options.maxRenderPages ?? 500</code>). For high-volume documents (such as year-end
+        transaction histories or audit reports), raise or remove this limit:
+      </p>
+      <CodeBlock code={MULTIPAGE_OPTIONS} file="multipage-example.ts" />
 
       <h2>Errors</h2>
       <p>
@@ -159,7 +224,7 @@ export function Sdk() {
       />
 
       <DocNext
-        prev={{ to: '/docs/use-the-ui', label: 'Use the editor' }}
+        prev={{ to: '/docs/element-types', label: 'Element types' }}
         next={{ to: '/docs/schema', label: 'Template & input schema' }}
       />
     </>

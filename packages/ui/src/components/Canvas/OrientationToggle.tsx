@@ -1,3 +1,5 @@
+import { OptionSelector } from '../OptionSelector.js'
+
 /**
  * Portrait / Landscape orientation toggle for the page-size step (#119).
  *
@@ -34,55 +36,31 @@ export function OrientationToggle({ width, height, onSwap }: OrientationTogglePr
     if (target !== current) onSwap()
   }
   return (
-    <div>
-      <span
-        style={{
-          fontSize: 12,
-          color: 'var(--text-secondary)',
-          display: 'block',
-          marginBottom: 6,
-        }}
-      >
-        Orientation
-      </span>
-      <div role="group" aria-label="Page orientation" style={{ display: 'flex', gap: 6 }}>
-        <OrientationButton
-          kind="portrait"
-          active={current === 'portrait'}
-          onClick={() => select('portrait')}
-        />
-        <OrientationButton
-          kind="landscape"
-          active={current === 'landscape'}
-          onClick={() => select('landscape')}
-        />
-      </div>
-    </div>
-  )
-}
-
-function OrientationButton({
-  kind,
-  active,
-  onClick,
-}: {
-  kind: Orientation
-  active: boolean
-  onClick: () => void
-}) {
-  const label = kind === 'portrait' ? 'Portrait' : 'Landscape'
-  return (
-    <button
-      type="button"
-      className={`tg-btn${active ? ' tg-btn--active' : ''}`}
-      onClick={onClick}
-      aria-pressed={active}
-      data-testid={`orientation-${kind}`}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, justifyContent: 'center' }}
-    >
-      <PageGlyph landscape={kind === 'landscape'} />
-      {label}
-    </button>
+    <OptionSelector<Orientation>
+      name="pageOrientation"
+      label="Orientation"
+      layout="row"
+      size="compact"
+      groupRole="group"
+      ariaLabel="Page orientation"
+      ariaSelectionAttr="pressed"
+      value={current}
+      onChange={select}
+      options={[
+        {
+          id: 'portrait',
+          label: 'Portrait',
+          icon: <PageGlyph landscape={false} />,
+          testId: 'orientation-portrait',
+        },
+        {
+          id: 'landscape',
+          label: 'Landscape',
+          icon: <PageGlyph landscape={true} />,
+          testId: 'orientation-landscape',
+        },
+      ]}
+    />
   )
 }
 

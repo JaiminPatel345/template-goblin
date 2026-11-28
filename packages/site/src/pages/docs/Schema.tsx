@@ -80,11 +80,16 @@ export function Schema() {
       <DocTable
         head={['Key', 'Describes']}
         rows={[
+          [<code>meta</code>, 'Template metadata: name, default page width/height, and version.'],
           [
             <code>pages</code>,
             'Page size, orientation, and per-page background (colour or image).',
           ],
           [<code>fields</code>, 'The body fields — text, image, and table elements on the page.'],
+          [
+            <code>groups</code>,
+            'Optional style groups for sharing style properties across elements.',
+          ],
           [<code>header</code>, 'An optional band repeated at the top of each page.'],
           [<code>footer</code>, 'An optional band at the bottom — often where page numbers live.'],
           [<code>pageNumber</code>, 'Optional automatic page-number stamp configuration.'],
@@ -112,7 +117,8 @@ export function Schema() {
             <code>source</code>,
             <span>
               <code>{`{ mode: 'static', value }`}</code> or{' '}
-              <code>{`{ mode: 'dynamic', jsonKey }`}</code>.
+              <code>{`{ mode: 'dynamic', jsonKey }`}</code>. Dynamic <code>jsonKey</code> values
+              must be globally unique across all fields, header/footer bands, and dynamic links.
             </span>,
           ],
           [
@@ -127,6 +133,14 @@ export function Schema() {
         <code>contain</code>/<code>cover</code>/<code>fill</code>, and tables paginate. A field
         never bleeds outside its rectangle.
       </Callout>
+
+      <h2>Style groups</h2>
+      <p>
+        The optional <code>groups</code> array lets multiple fields share a single style definition.
+        Each group stores an <code>id</code>, a display <code>name</code>, and shared style
+        overrides; any field referencing that <code>groupId</code> inherits those style properties
+        so visual changes apply across every member at once.
+      </p>
 
       <DocNext
         prev={{ to: '/docs/sdk', label: 'SDK & API' }}

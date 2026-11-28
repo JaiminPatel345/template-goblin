@@ -8,7 +8,7 @@ TemplateGoblin separates PDF design from runtime rendering. Templates are author
 
 The repository is structured as a TypeScript monorepo managed with Turborepo and pnpm:
 
-- `packages/core` (`template-goblin` on npm): Pure Node.js/TypeScript rendering engine. Zero browser dependencies, built directly on `pdf-lib` and `fontkit`.
+- `packages/core` (`template-goblin` on npm): Pure Node.js/TypeScript rendering engine. Zero browser dependencies, built on `pdfkit` for rendering and `pdf-lib` for static-layer preparation (`prepareTemplate`).
 - `packages/types` (`@template-goblin/types`): Shared TypeScript type definitions, schemas, and interfaces.
 - `packages/ui` (`template-goblin-ui` on npm): React visual drag-and-drop template editor with live preview and canvas tools.
 - `packages/site`: Documentation and marketing website built with Vite and React Router.
@@ -63,8 +63,8 @@ const data = {
   images: {
     customerAvatar: 'https://example.com/avatar.png', // or base64 data URI
   },
-  conditionals: {
-    isPaid: true,
+  links: {
+    verifyUrl: 'https://example.com/verify/INV-2026-001',
   },
 }
 
@@ -111,9 +111,9 @@ Loads and validates a `.tgbl` template archive into a reusable in-memory `Loaded
 Merges dynamic JSON data into a loaded template and produces a PDF.
 - **Parameters**:
   - `template: LoadedTemplate`
-  - `data: InputJSON` (dynamic fields: `texts`, `tables`, `images`, `conditionals`)
-  - `options?: GeneratePDFOptions`
-- **Returns**: `Promise<Uint8Array>` (the raw PDF bytes).
+  - `data: InputJSON` (dynamic fields: `texts`, `tables`, `images`, `links`)
+  - `options?: GeneratePDFOptions` (`imageFetchTimeoutMs?: number`, `imageResolveConcurrency?: number`, `maxRenderPages?: number` [default: 500; set e.g. 1000 or Infinity for large datasets])
+- **Returns**: `Promise<Buffer>` (the raw PDF bytes).
 
 ### `prepareTemplate(template)` & `generatePreparedPDF(prepared, data)`
 Compiles a loaded template into an optimized intermediate structure to achieve maximum generation throughput.
@@ -126,7 +126,7 @@ Renders a batch of documents concurrently with bounded memory and concurrency.
   - `template: LoadedTemplate`
   - `records: InputJSON[]`
   - `options?: BatchOptions` (e.g. `concurrency: number`, `onProgress?: (index: number) => void`)
-- **Returns**: `Promise<BatchResult>`
+- **Returns**: `Promise<BatchResult[]>`
 
 ### `generateAndStore(template, data, storageProvider, options)`
 Generates a PDF and immediately uploads it to cloud storage (S3, Cloudflare R2, MinIO, etc.) without writing temporary files to disk.
@@ -137,10 +137,10 @@ Generates a PDF and immediately uploads it to cloud storage (S3, Cloudflare R2, 
   - `options: GenerateAndStoreOptions`
 - **Returns**: `Promise<StoreResult>` (storage URL, ETag, key).
 
-### `validateManifest(raw)`
-Validates an unverified manifest object against the TemplateGoblin manifest schema.
-- **Parameters**: `raw: unknown`
-- **Returns**: `ValidationResult` (`valid: boolean`, `errors: ValidationError[]`).
+### `validateManifest(manifest)`
+Validates a `TemplateManifest` against schema, band, and global `jsonKey` uniqueness rules.
+- **Parameters**: `manifest: TemplateManifest`
+- **Returns**: `void` — throws `TemplateGoblinError` on the first violation. Also invoked automatically by `loadTemplate`, `prepareTemplate`, and `generatePDF`.
 
 ## Data Structure (`InputJSON`)
 
@@ -148,14 +148,14 @@ Dynamic data passed to `generatePDF` conforms to:
 
 ```typescript
 interface InputJSON {
-  /** Text variables mapped to field IDs or binding names */
-  texts?: Record<string, string | number>
-  /** Dynamic tables mapped to table field IDs */
-  tables?: Record<string, Array<Record<string, unknown>>>
-  /** Dynamic images (URL, data URI, or raw base64) */
-  images?: Record<string, string>
-  /** Conditional visibility flags */
-  conditionals?: Record<string, boolean>
+  /** Text variables mapped to dynamic jsonKeys */
+  texts?: Record<string, string>
+  /** Dynamic tables mapped to dynamic jsonKeys */
+  tables?: Record<string, Array<Record<string, string>>>
+  /** Dynamic images (Buffer, URL, path, data URI, or base64) */
+  images?: Record<string, ImageInput>
+  /** Dynamic hyperlink URLs (https, http, mailto, tel) */
+  links?: Record<string, string>
 }
 ```
 
@@ -163,8 +163,9 @@ interface InputJSON {
 
 A `.tgbl` file is a ZIP archive containing:
 1. `manifest.json`: JSON document describing pages, dimensions, element coordinates, typography, and bindings.
-2. `fonts/`: Bundled custom font files (`.ttf`, `.otf`, `.woff`, `.woff2`).
-3. `images/`: Bundled static image assets (`.png`, `.jpg`, `.svg`).
+2. `fonts/`: Bundled custom font files (`.ttf`).
+3. `images/`: Bundled static image assets (`.png`, `.jpg`, `.jpeg`).
+4. `placeholders/`: Bundled preview images for dynamic image fields (`.png`, `.jpg`, `.jpeg`).
 
 ### Coordinate System
 - Origin `(0, 0)` is at the **top-left corner** of each page.

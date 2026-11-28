@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { HexColorPicker } from 'react-colorful'
 import { CHECKER_STYLE, COLOR_PRESETS } from './colorSwatch.js'
+import { useColorStore } from '../store/colorStore.js'
 
 /**
  * The floating panel of `ColorPickerPopover` — the saturation/value picker,
@@ -29,6 +30,7 @@ export function ColorPopoverPanel({
   onClose,
 }: Props) {
   const isTransparent = !value
+  const recentColors = useColorStore((s) => s.recentColors)
   const safePickerColor = value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : '#000000'
 
   // Portal to <body> so the fixed popover anchors to the viewport, not a
@@ -99,7 +101,7 @@ export function ColorPopoverPanel({
               border:
                 hex.toLowerCase() === value?.toLowerCase()
                   ? '2px solid var(--accent)'
-                  : '1px solid var(--border)',
+                  : '1px solid var(--border-strong)',
               borderRadius: 3,
               cursor: 'pointer',
               background: hex,
@@ -107,6 +109,46 @@ export function ColorPopoverPanel({
           />
         ))}
       </div>
+      {recentColors.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 600,
+              color: 'var(--text-muted)',
+              marginBottom: 4,
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+            }}
+          >
+            Recent
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+            {recentColors.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => onChange(hex)}
+                aria-label={`Recent color ${hex}`}
+                title={hex}
+                data-testid={`color-picker-recent-${hex}`}
+                style={{
+                  width: '100%',
+                  height: 20,
+                  padding: 0,
+                  border:
+                    hex.toLowerCase() === value?.toLowerCase()
+                      ? '2px solid var(--accent)'
+                      : '1px solid var(--border-strong)',
+                  borderRadius: 3,
+                  cursor: 'pointer',
+                  background: hex,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
       {allowTransparent && (
         // Remove-fill (transparent) lives INSIDE the picker (#167).
         <button

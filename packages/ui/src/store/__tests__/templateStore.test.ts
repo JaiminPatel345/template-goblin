@@ -457,7 +457,7 @@ describe('duplicateField', () => {
     )
     const dup = state().duplicateField('dup2')!
     const dupDyn = asDynamic(dup.source as FieldSource<string>)
-    expect(dupDyn?.jsonKey).toBe('special')
+    expect(dupDyn?.jsonKey).toBe('special1')
     expect(dupDyn?.required).toBe(true)
     expect(dup.width).toBe(250)
     expect(dup.height).toBe(50)
