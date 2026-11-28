@@ -22,6 +22,7 @@ Core client-side state architecture for the visual builder. Manages template man
 - **Linear History**: State mutations to `templateStore` push immutable snapshots to the history stack for linear undo and redo operations.
 - **Quota Resilience**: Uses IndexedDB instead of localStorage to support large embedded images and fonts without hitting quota limits.
 - **Finite Coordinates**: All field geometry coordinates are validated and stored as finite numbers.
+- **Global `jsonKey` Uniqueness**: `generateDefaultJsonKey` and `duplicateField` generate unique `jsonKey` values across all field types, header/footer bands, and dynamic hyperlinks.
 
 ## Side Effects
 
