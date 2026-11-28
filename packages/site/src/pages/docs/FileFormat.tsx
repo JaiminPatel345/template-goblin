@@ -6,8 +6,10 @@ const TREE = `certificate.tgbl   (a ZIP archive with a custom extension)
 ├── background.png         the page background (real binary, not base64)
 ├── fonts/
 │   └── brand-bold.ttf      embedded custom fonts
+├── images/
+│   └── seal.png            images referenced by static fields
 └── placeholders/
-    └── seal.png            images referenced by static fields`
+    └── avatar.png          preview images for dynamic image fields`
 
 /** Explains the .tgbl container format. */
 export function FileFormat() {
