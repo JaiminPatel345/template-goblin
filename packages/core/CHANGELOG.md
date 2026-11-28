@@ -1,5 +1,13 @@
 # template-goblin
 
+## 1.0.1
+
+### Patch Changes
+
+- 2cdae28: chore: release v1.0.1
+- Updated dependencies [2cdae28]
+  - @template-goblin/types@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

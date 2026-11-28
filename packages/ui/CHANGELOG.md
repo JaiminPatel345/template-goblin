@@ -1,5 +1,11 @@
 # template-goblin-ui
 
+## 1.0.1
+
+### Patch Changes
+
+- 2cdae28: chore: release v1.0.1
+
 ## 1.0.0
 
 ### Major Changes
