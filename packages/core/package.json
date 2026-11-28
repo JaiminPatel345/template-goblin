@@ -65,7 +65,7 @@
     "typescript": "^5.7.2"
   },
   "peerDependencies": {
-    "@template-goblin/types": "workspace:*"
+    "@template-goblin/types": "workspace:^"
   },
   "comment:adm-zip": "ZIP extraction/creation for .tgbl files (Node.js)",
   "comment:pdfkit": "PDF generation engine — renders text, images, tables to PDF Buffer",
