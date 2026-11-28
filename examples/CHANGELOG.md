@@ -1,5 +1,13 @@
 # template-goblin-examples
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [2cdae28]
+  - @template-goblin/types@1.0.1
+  - template-goblin@1.0.1
+
 ## 0.0.10
 
 ### Patch Changes
