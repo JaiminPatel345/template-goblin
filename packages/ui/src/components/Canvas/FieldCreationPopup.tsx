@@ -53,7 +53,7 @@ export function FieldCreationPopup({
   const trimmedKey = jsonKey.trim()
   const existingOwner = mode === 'dynamic' && trimmedKey ? usedKeys.get(trimmedKey) : undefined
   const jsonKeyWarning = existingOwner
-    ? `Key "${trimmedKey}" already exists (${existingOwner}). On create, it will be updated to "${resolveUniqueJsonKey(trimmedKey, usedKeys)}".`
+    ? `Key "${trimmedKey}" is already used by ${existingOwner}. On create, it will be updated to "${resolveUniqueJsonKey(trimmedKey, usedKeys)}".`
     : null
 
   const commit = useCallback(() => {

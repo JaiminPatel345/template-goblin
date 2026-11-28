@@ -24,14 +24,16 @@ export function collectUsedJsonKeys(
   const all = [...fields, ...headerFields, ...footerFields]
 
   for (const field of all) {
-    const label = field.label?.trim() || field.type
+    const rawLabel = field.label?.trim() ?? ''
+    const hasCustomLabel = rawLabel.length > 0 && rawLabel.toLowerCase() !== field.type
+    const elementDesc = hasCustomLabel ? `"${rawLabel}" (${field.type})` : `a ${field.type} element`
     if (
       field.source?.mode === 'dynamic' &&
       field.source.jsonKey &&
       !(exclude && exclude.fieldId === field.id && exclude.kind === 'source')
     ) {
       if (!used.has(field.source.jsonKey)) {
-        used.set(field.source.jsonKey, `${label} (${field.type})`)
+        used.set(field.source.jsonKey, elementDesc)
       }
     }
     if (
@@ -40,7 +42,7 @@ export function collectUsedJsonKeys(
       !(exclude && exclude.fieldId === field.id && exclude.kind === 'hyperlink')
     ) {
       if (!used.has(field.hyperlink.jsonKey)) {
-        used.set(field.hyperlink.jsonKey, `link on ${label}`)
+        used.set(field.hyperlink.jsonKey, `a link on ${elementDesc}`)
       }
     }
   }
