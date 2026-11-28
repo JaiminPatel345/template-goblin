@@ -147,9 +147,13 @@
 /* ---------- Split rows (what-is / motivation) ---------- */
 .split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 56px;
   align-items: center;
+}
+
+.split > * {
+  min-width: 0;
 }
 
 .split.reverse .split-media {
@@ -309,7 +313,7 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 940px) {
   .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
   .split.reverse .split-media {

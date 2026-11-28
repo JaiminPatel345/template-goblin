@@ -186,6 +186,8 @@
 /* Code — light, GitHub-style block */
 .code {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
   background: var(--bg-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -234,6 +236,13 @@
   font-size: 0.86rem;
   line-height: 1.65;
   color: #1f2937;
+}
+
+@media (max-width: 620px) {
+  .code pre {
+    padding: 14px;
+    font-size: 0.78rem;
+  }
 }
 
 .code code {
