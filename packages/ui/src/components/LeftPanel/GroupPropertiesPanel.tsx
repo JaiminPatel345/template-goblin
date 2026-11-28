@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTemplateStore } from '../../store/templateStore.js'
 import { TextTypographySection } from '../RightPanel/TextTypographySection.js'
+import { InfoTip } from '../RightPanel/InfoTip.js'
 import type { GroupDefinition, TextFieldStyle, TextField } from '@template-goblin/types'
 import { defaultTextStyle, defaultImageStyle, defaultTableStyle } from '../../utils/defaults.js'
 
@@ -50,7 +51,10 @@ export function GroupPropertiesPanel() {
     <>
       <div className="tg-panel-section">
         <div className="tg-form-row">
-          <label>Select Group</label>
+          <label>
+            Select Group
+            <InfoTip text="Pick a group to edit its shared style properties, or create a new group below. Elements in the same group share the same style." />
+          </label>
           <select
             className="tg-select"
             value={selectedGroupId ?? ''}
