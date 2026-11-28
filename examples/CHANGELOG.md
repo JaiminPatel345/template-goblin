@@ -1,5 +1,19 @@
 # template-goblin-examples
 
+## 0.0.10
+
+### Patch Changes
+
+- Updated dependencies [2eb6c5a]
+- Updated dependencies [55fb586]
+- Updated dependencies [aeaeb8c]
+- Updated dependencies [7af272a]
+- Updated dependencies [c9a990d]
+- Updated dependencies [c1bc20e]
+- Updated dependencies [d47d99a]
+  - template-goblin@1.0.0
+  - @template-goblin/types@1.0.0
+
 ## 0.0.9
 
 ### Patch Changes
