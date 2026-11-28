@@ -10,6 +10,7 @@ import type { PageNumberConfig } from '@template-goblin/types'
 import { defaultPageNumberConfig } from '@template-goblin/types'
 import { NumberInput } from '../NumberInput.js'
 import { ColorPickerPopover } from '../ColorPickerPopover.js'
+import { OptionSelector } from '../OptionSelector.js'
 import { AlignButtonGroup } from './AlignButtonGroup.js'
 
 interface Props {
@@ -58,29 +59,27 @@ export function PageNumberSection({ config, onSet, onPatch }: Props) {
         <>
           <div className="tg-form-row">
             <label>Placement</label>
-            <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-              {/*
-                Placement buttons are NEVER disabled — picking Header or
-                Footer auto-creates+enables the corresponding band via the
-                store's `ensureBandForPageNumber` helper. Lets the user
-                land page numbers in either band without manually
-                enabling it first.
-              */}
-              <button
-                className={`tg-btn ${config.placement === 'header' ? 'tg-btn--active' : ''}`}
-                style={{ flex: 1, fontSize: 11 }}
-                onClick={() => onPatch({ placement: 'header' })}
-              >
-                Header
-              </button>
-              <button
-                className={`tg-btn ${config.placement === 'footer' ? 'tg-btn--active' : ''}`}
-                style={{ flex: 1, fontSize: 11 }}
-                onClick={() => onPatch({ placement: 'footer' })}
-              >
-                Footer
-              </button>
-            </div>
+            {/*
+              Placement buttons are NEVER disabled — picking Header or
+              Footer auto-creates+enables the corresponding band via the
+              store's `ensureBandForPageNumber` helper. Lets the user
+              land page numbers in either band without manually
+              enabling it first.
+            */}
+            <OptionSelector<'header' | 'footer'>
+              name="pageNumberPlacement"
+              layout="row"
+              size="compact"
+              groupRole="group"
+              ariaLabel="Page number placement"
+              ariaSelectionAttr="pressed"
+              value={config.placement}
+              onChange={(placement) => onPatch({ placement })}
+              options={[
+                { id: 'header', label: 'Header' },
+                { id: 'footer', label: 'Footer' },
+              ]}
+            />
           </div>
 
           <div className="tg-form-row">
@@ -94,22 +93,20 @@ export function PageNumberSection({ config, onSet, onPatch }: Props) {
 
           <div className="tg-form-row">
             <label>Numeral style</label>
-            <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-              <button
-                className={`tg-btn ${config.numeralStyle === 'arabic' ? 'tg-btn--active' : ''}`}
-                style={{ flex: 1, fontSize: 11 }}
-                onClick={() => onPatch({ numeralStyle: 'arabic' })}
-              >
-                Arabic (1, 2, 3)
-              </button>
-              <button
-                className={`tg-btn ${config.numeralStyle === 'roman' ? 'tg-btn--active' : ''}`}
-                style={{ flex: 1, fontSize: 11 }}
-                onClick={() => onPatch({ numeralStyle: 'roman' })}
-              >
-                Roman (I, II, III)
-              </button>
-            </div>
+            <OptionSelector<'arabic' | 'roman'>
+              name="pageNumberNumeralStyle"
+              layout="row"
+              size="compact"
+              groupRole="group"
+              ariaLabel="Page number numeral style"
+              ariaSelectionAttr="pressed"
+              value={config.numeralStyle}
+              onChange={(numeralStyle) => onPatch({ numeralStyle })}
+              options={[
+                { id: 'arabic', label: 'Arabic (1, 2, 3)' },
+                { id: 'roman', label: 'Roman (I, II, III)' },
+              ]}
+            />
           </div>
 
           <div className="tg-form-row">

@@ -13,6 +13,7 @@
 import type { PageBand, PageBandDivider } from '@template-goblin/types'
 import { NumberInput } from '../NumberInput.js'
 import { ColorPickerPopover } from '../ColorPickerPopover.js'
+import { NullableColorInput } from '../NullableColorInput.js'
 
 type BandKind = 'header' | 'footer'
 
@@ -145,22 +146,11 @@ export function HeaderFooterSection({ kind, band, onSetBand, onSetStyle }: Props
 
           <div className="tg-form-row">
             <label>Background</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ColorPickerPopover
-                value={band.style.backgroundColor ?? '#ffffff'}
-                onChange={(c) => onSetStyle({ backgroundColor: c })}
-                ariaLabel={`${heading} background colour`}
-              />
-              {band.style.backgroundColor && (
-                <button
-                  className="tg-btn"
-                  style={{ fontSize: 11, padding: '2px 6px' }}
-                  onClick={() => onSetStyle({ backgroundColor: null })}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+            <NullableColorInput
+              value={band.style.backgroundColor}
+              onChange={(c) => onSetStyle({ backgroundColor: c })}
+              ariaLabel={`${heading} background colour`}
+            />
           </div>
 
           <div className="tg-toggle-row">

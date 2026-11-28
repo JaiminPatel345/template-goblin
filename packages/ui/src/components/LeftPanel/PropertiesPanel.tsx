@@ -5,6 +5,7 @@ import { ImageFieldProps } from '../RightPanel/ImageFieldProps.js'
 import { LoopFieldProps } from '../RightPanel/LoopFieldProps.js'
 import { RotationSection } from './RotationSection.js'
 import { GroupPropertiesPanel } from './GroupPropertiesPanel.js'
+import { InfoTip } from '../RightPanel/InfoTip.js'
 
 /**
  * Left-panel content under the new layout (GH #19): the styling / properties
@@ -38,9 +39,16 @@ export function PropertiesPanel() {
       <>
         <div
           className="tg-panel-section-title"
-          style={{ padding: '16px 16px 0', margin: 0, textTransform: 'none' }}
+          style={{
+            padding: '16px 16px 0',
+            margin: 0,
+            textTransform: 'none',
+            display: 'flex',
+            alignItems: 'center',
+          }}
         >
           Group properties
+          <InfoTip text="Groups let multiple elements of the same type share the exact same style properties. Editing a group's style updates all fields assigned to that group together." />
         </div>
         <div className="tg-panel-section">
           <div
