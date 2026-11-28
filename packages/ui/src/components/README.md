@@ -23,6 +23,7 @@ Houses the core UI presentation components for the TemplateGoblin visual builder
 - `ResizeHandle`: Draggable divider for resizing left and right sidebar panels
 - `Tooltip`: Accessible tooltip wrapper using Radix UI primitives
 - `NumberInput`: Controlled numeric input with focus buffering and bounds validation
+- `OptionSelector`: Reusable single-selection button/card group supporting vertical/horizontal layouts, icons, badges, descriptions, and theme-adapted selection contrast
 
 ## Invariants
 

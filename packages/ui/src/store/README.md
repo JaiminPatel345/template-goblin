@@ -10,6 +10,7 @@ Core client-side state architecture for the visual builder. Manages template man
 
 - `useTemplateStore`: Zustand store hook for template manifest, fields, pages, groups, fonts, and background buffers
 - `useUiStore`: Zustand store hook for selection state, active tool, zoom, grid, panels, and theme
+- `useColorStore`: Zustand store hook sharing recent color swatches and active popover state across all color pickers
 - `idbGet(key: string): Promise<unknown>`
 - `idbSet(key: string, value: unknown): Promise<void>`
 - `idbDelete(key: string): Promise<void>`

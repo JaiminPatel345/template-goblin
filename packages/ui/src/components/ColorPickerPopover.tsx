@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useId } from 'react'
 import { CHECKER_STYLE } from './colorSwatch.js'
 import { ColorPopoverPanel } from './ColorPopoverPanel.js'
 import { usePopoverAnchor } from './usePopoverAnchor.js'
+import { useColorStore } from '../store/colorStore.js'
 
 interface ColorPickerPopoverProps {
   /** Hex colour, or `null` for transparent / no-fill (when `allowTransparent`). */
@@ -36,8 +37,30 @@ export function ColorPickerPopover({
   allowTransparent = false,
   onTransparent,
 }: ColorPickerPopoverProps) {
+  const pickerId = useId()
   const isTransparent = !value
-  const [open, setOpen] = useState(false)
+  const activePickerId = useColorStore((s) => s.activePickerId)
+  const setActivePickerId = useColorStore((s) => s.setActivePickerId)
+  const addRecentColor = useColorStore((s) => s.addRecentColor)
+  const open = activePickerId === pickerId
+
+  const setOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const currentOpen = useColorStore.getState().activePickerId === pickerId
+      const resolved = typeof next === 'function' ? next(currentOpen) : next
+      setActivePickerId(resolved ? pickerId : null)
+    },
+    [pickerId, setActivePickerId],
+  )
+
+  const handleColorChange = useCallback(
+    (hex: string) => {
+      addRecentColor(hex)
+      onChange(hex)
+    },
+    [addRecentColor, onChange],
+  )
+
   const { wrapperRef, popoverRef, position } = usePopoverAnchor(open, setOpen)
 
   return (
@@ -53,16 +76,17 @@ export function ColorPickerPopover({
           width: swatchWidth,
           height: swatchHeight,
           padding: 0,
-          border: '1px solid var(--border)',
-          borderRadius: 3,
+          border: '1px solid var(--border-strong)',
+          borderRadius: 4,
           cursor: 'pointer',
+          boxShadow: 'var(--shadow-xs)',
           ...(isTransparent ? CHECKER_STYLE : { background: value }),
         }}
       />
       {open && position && (
         <ColorPopoverPanel
           value={value}
-          onChange={onChange}
+          onChange={handleColorChange}
           position={position}
           popoverRef={popoverRef}
           ariaLabel={ariaLabel}

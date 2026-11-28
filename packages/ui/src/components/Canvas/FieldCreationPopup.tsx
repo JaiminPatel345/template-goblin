@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import type { TableHeightMode } from '@template-goblin/types'
 import { isSafeKey } from '@template-goblin/types'
 import { CloseIcon } from '../icons/index.js'
+import { OptionSelector } from '../OptionSelector.js'
 import { StaticImagePicker } from './StaticImagePicker.js'
 import { TableHeightModePicker } from './TableHeightModePicker.js'
 import { FieldCreationDynamicInputs } from './FieldCreationDynamicInputs.js'
@@ -167,27 +168,29 @@ export function FieldCreationPopup({
           </label>
 
           <div className="tg-field-row">
-            <span className="tg-field-label">Source</span>
-            <div role="tablist" aria-label="Field source mode" style={{ display: 'flex', gap: 4 }}>
-              <button
-                role="tab"
-                aria-selected={mode === 'dynamic'}
-                className={`tg-btn ${mode === 'dynamic' ? 'tg-btn--primary' : ''}`}
-                onClick={() => setMode('dynamic')}
-                data-testid="create-popup-mode-dynamic"
-              >
-                Dynamic
-              </button>
-              <button
-                role="tab"
-                aria-selected={mode === 'static'}
-                className={`tg-btn ${mode === 'static' ? 'tg-btn--primary' : ''}`}
-                onClick={() => setMode('static')}
-                data-testid="create-popup-mode-static"
-              >
-                Static
-              </button>
-            </div>
+            <OptionSelector<'dynamic' | 'static'>
+              name="createPopupSourceMode"
+              label="Source"
+              layout="row"
+              size="compact"
+              groupRole="tablist"
+              ariaLabel="Field source mode"
+              ariaSelectionAttr="selected"
+              value={mode}
+              onChange={setMode}
+              options={[
+                {
+                  id: 'dynamic',
+                  label: 'Dynamic',
+                  testId: 'create-popup-mode-dynamic',
+                },
+                {
+                  id: 'static',
+                  label: 'Static',
+                  testId: 'create-popup-mode-static',
+                },
+              ]}
+            />
             <p className="tg-field-hint" style={{ marginTop: 4 }}>
               {mode === 'dynamic'
                 ? 'Dynamic fields are supplied via InputJSON at PDF generation time.'

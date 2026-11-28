@@ -41,19 +41,22 @@ html, body, #root {
 
 .tg-btn {
   @apply flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap transition-colors duration-150;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--text-primary);
 }
-.tg-btn:hover { background: var(--bg-tertiary); }
+.tg-btn:hover { background: var(--bg-tertiary); border-color: var(--border-strong); }
 .tg-btn:active { background: var(--border); }
-.tg-btn--active { background: var(--accent); color: #fff; }
-.tg-btn--active:hover { background: var(--accent-hover); }
+.tg-btn--icon { border-color: transparent; background: transparent; padding: 4px; }
+.tg-btn--icon:hover { background: var(--bg-tertiary); border-color: var(--border); }
+.tg-btn--active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tg-btn--active:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .tg-btn:disabled { @apply opacity-40 cursor-not-allowed; }
-.tg-btn:disabled:hover { background: transparent; }
-.tg-btn--danger:hover { background: var(--error); color: #fff; }
-.tg-btn--primary { background: var(--accent); color: #fff; border: none; }
-.tg-btn--primary:hover { background: var(--accent-hover); }
+.tg-btn:disabled:hover { background: var(--bg-elevated); }
+.tg-btn--danger { border-color: var(--border-strong); }
+.tg-btn--danger:hover { background: var(--error); color: #fff; border-color: var(--error); }
+.tg-btn--primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+.tg-btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
 /* === Ribbon buttons (v3 redesign #64) ======================================
  * Single horizontal layout — icon on the left, label on the right —
