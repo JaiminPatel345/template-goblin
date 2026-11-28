@@ -1,5 +1,5 @@
 ---
-'@template-goblin/ui': minor
+'template-goblin-ui': minor
 '@template-goblin/types': minor
 ---
 
