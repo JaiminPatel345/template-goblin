@@ -14,8 +14,11 @@ Provides structural overview of all fields across template pages, real-time JSON
 - `TextFieldProps`: Detailed styling and format controls for text fields
 - `ImageFieldProps`: Fit mode, URL/file binding, and color replacement controls for image fields
 - `LoopFieldProps`: Dynamic table column, row style, and height mode controls
+- `JsonKeyInput`: Reusable `jsonKey` editor with global collision warning and auto-rename-on-blur
 
 ## Invariants
+
+- **Global JSON Key Uniqueness**: `JsonKeyInput` validates `jsonKey` uniqueness across all field types, header/footer bands, and dynamic hyperlinks, warning on collision and auto-renaming to the next available `<key><n>` on blur if left unresolved.
 
 - **Live JSON Projection**: JSON preview is a live projection of fields; editing values writes back to field placeholder data.
 - **Typing Buffer**: Maintains raw text buffer during active typing and formats back to canonical projection on blur.

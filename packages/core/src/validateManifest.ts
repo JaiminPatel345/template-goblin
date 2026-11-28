@@ -11,6 +11,7 @@ import {
   type TextField,
 } from '@template-goblin/types'
 import { isSafeKey } from './utils/safeKey.js'
+import { allManifestFields } from './utils/manifestFields.js'
 
 function fail(code: ErrorCode, message: string, details?: Record<string, unknown>): never {
   throw new TemplateGoblinError(code, message, details)
@@ -208,23 +209,29 @@ function validateField(field: FieldDefinition): void {
   validateHyperlink(field)
 }
 
-function checkDuplicateJsonKeys(fields: FieldDefinition[]): void {
-  const seen: Record<FieldDefinition['type'], Set<string>> = {
-    text: new Set(),
-    image: new Set(),
-    table: new Set(),
-  }
-  for (const f of fields) {
-    if (f.source.mode !== 'dynamic') continue
-    const bucket = seen[f.type]
-    if (bucket.has(f.source.jsonKey)) {
-      fail(
-        'DUPLICATE_JSON_KEY',
-        `Duplicate dynamic jsonKey '${f.source.jsonKey}' among ${f.type} fields`,
-        { type: f.type, jsonKey: f.source.jsonKey },
-      )
+function checkDuplicateJsonKeys(manifest: TemplateManifest): void {
+  const seen = new Set<string>()
+  for (const f of allManifestFields(manifest)) {
+    if (f.source.mode === 'dynamic') {
+      if (seen.has(f.source.jsonKey)) {
+        fail(
+          'DUPLICATE_JSON_KEY',
+          `Duplicate dynamic jsonKey '${f.source.jsonKey}' across template`,
+          { type: f.type, jsonKey: f.source.jsonKey },
+        )
+      }
+      seen.add(f.source.jsonKey)
     }
-    bucket.add(f.source.jsonKey)
+    if (f.hyperlink?.mode === 'dynamic') {
+      if (seen.has(f.hyperlink.jsonKey)) {
+        fail(
+          'DUPLICATE_JSON_KEY',
+          `Duplicate dynamic hyperlink jsonKey '${f.hyperlink.jsonKey}' across template`,
+          { type: f.type, jsonKey: f.hyperlink.jsonKey },
+        )
+      }
+      seen.add(f.hyperlink.jsonKey)
+    }
   }
 }
 
@@ -232,7 +239,7 @@ function checkDuplicateJsonKeys(fields: FieldDefinition[]): void {
  * Validate a parsed TemplateManifest against the v2.0 schema rules covering
  * the `source` discriminator, static value shapes, dynamic jsonKey format,
  * placeholder shape per field type, table row/column consistency, and
- * per-type jsonKey uniqueness.
+ * global jsonKey uniqueness across all fields, bands, and dynamic hyperlinks.
  *
  * Archive-existence checks (static image files in `images/`, placeholder image
  * files in `placeholders/`) are performed separately during `loadTemplate`
@@ -245,7 +252,7 @@ export function validateManifest(manifest: TemplateManifest): void {
   for (const field of manifest.fields) {
     validateField(field)
   }
-  checkDuplicateJsonKeys(manifest.fields)
+  checkDuplicateJsonKeys(manifest)
   validateBands(manifest)
 }
 

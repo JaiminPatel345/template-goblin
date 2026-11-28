@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import type { FieldDefinition, ImageField, ImageFieldStyle } from '@template-goblin/types'
-import { isSafeKey } from '@template-goblin/types'
 import { useTemplateStore } from '../../store/templateStore.js'
 import { autoShrinkStaticField } from '../../utils/autoShrinkDispatch.js'
 import { bufferToDataUrl, sniffImageMime } from '../../utils/previewInputs.js'
@@ -9,6 +8,7 @@ import { SourceModeToggle } from './SourceModeToggle.js'
 import { HyperlinkSection } from './HyperlinkSection.js'
 import { ColorPickerPopover } from '../ColorPickerPopover.js'
 import { GroupAssignmentSelect } from './GroupAssignmentSelect.js'
+import { JsonKeyInput } from './JsonKeyInput.js'
 
 interface Props {
   field: ImageField
@@ -98,7 +98,6 @@ export function ImageFieldProps({ field }: Props) {
         filename: '',
       })
     : { filename: '' }
-  const displayKey = dynamicSource?.jsonKey ?? ''
   // GH #81 — solid-colour static field: value is `{ color }`. Hide the
   // image-asset upload + Fit Mode dropdown; show a colour picker instead.
   const isStaticSolidColor =
@@ -129,12 +128,10 @@ export function ImageFieldProps({ field }: Props) {
     e.target.value = ''
   }
 
-  function onJsonKeyChange(value: string) {
-    const cleaned = value.replace(/^images\./, '')
-    if (cleaned !== '' && !isSafeKey(cleaned)) return
+  function onJsonKeyCommit(jsonKey: string) {
     if (!dynamicSource) return
     updateField(field.id, {
-      source: { ...dynamicSource, jsonKey: cleaned },
+      source: { ...dynamicSource, jsonKey },
     } as Partial<FieldDefinition>)
   }
 
@@ -237,19 +234,16 @@ export function ImageFieldProps({ field }: Props) {
           </div>
         )}
 
-        {isDynamic && (
+        {isDynamic && dynamicSource && (
           <div className="tg-form-row">
             <label>JSON Key</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
-                images.
-              </span>
-              <input
-                className="tg-input"
-                value={displayKey}
-                onChange={(e) => onJsonKeyChange(e.target.value)}
-              />
-            </div>
+            <JsonKeyInput
+              prefix="images."
+              value={dynamicSource.jsonKey}
+              fieldId={field.id}
+              kind="source"
+              onCommit={onJsonKeyCommit}
+            />
           </div>
         )}
 

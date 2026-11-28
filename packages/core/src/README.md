@@ -35,6 +35,7 @@ Coordinates the end-to-end PDF generation workflow: template parsing, data schem
 - **Static Optimization Guarantees**: `prepareTemplate` accelerates rendering only when element z-order and table properties are provably deterministic.
 - **Strict Bounding Boxes (Rule 10)**: All elements render inside their bounding rectangle without overflow.
 - **Batch Concurrency Ceiling**: `generateBatchPDF` enforces a maximum batch size of 10,000 items.
+- **Global `jsonKey` Uniqueness**: `validateManifest` rejects any duplicate dynamic `jsonKey` across all field types (`text`, `image`, `table`), `header`/`footer` bands, and dynamic `hyperlink`s (`DUPLICATE_JSON_KEY`).
 
 ## Side Effects
 

@@ -212,12 +212,26 @@ describe('validateManifest', () => {
     expectCode(() => validateManifest(m), 'DUPLICATE_JSON_KEY')
   })
 
-  test('same jsonKey across different types is allowed (text.logo vs image.logo)', () => {
+  test('DUPLICATE_JSON_KEY across different types (text.logo vs image.logo)', () => {
     const m = makeValidManifest([
       textField({ mode: 'dynamic', jsonKey: 'logo', required: true, placeholder: null }, 'a'),
       imageField({ mode: 'dynamic', jsonKey: 'logo', required: true, placeholder: null }, 'b'),
     ])
-    expect(() => validateManifest(m)).not.toThrow()
+    expectCode(() => validateManifest(m), 'DUPLICATE_JSON_KEY')
+  })
+
+  test('DUPLICATE_JSON_KEY across body and header/footer band fields', () => {
+    const m = makeValidManifest([
+      textField({ mode: 'dynamic', jsonKey: 'title', required: true, placeholder: null }, 'a'),
+    ])
+    m.header = {
+      enabled: true,
+      style: { height: 40, backgroundColor: null },
+      fields: [
+        textField({ mode: 'dynamic', jsonKey: 'title', required: true, placeholder: null }, 'h1'),
+      ],
+    }
+    expectCode(() => validateManifest(m), 'DUPLICATE_JSON_KEY')
   })
 
   test('INVALID_STATIC_VALUE when static image missing filename', () => {
