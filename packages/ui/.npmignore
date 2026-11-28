@@ -1,0 +1,11 @@
+/src/
+/e2e/
+/playwright-report/
+/test-results/
+/public/
+/index.html
+/tsconfig.json
+/vite.config.ts
+/.turbo/
+*.log
+*.tsbuildinfo
