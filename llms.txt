@@ -8,7 +8,7 @@ TemplateGoblin separates PDF design from runtime rendering. Templates are author
 
 The repository is structured as a TypeScript monorepo managed with Turborepo and pnpm:
 
-- `packages/core` (`template-goblin` on npm): Pure Node.js/TypeScript rendering engine. Zero browser dependencies, built directly on `pdf-lib` and `fontkit`.
+- `packages/core` (`template-goblin` on npm): Pure Node.js/TypeScript rendering engine. Zero browser dependencies, built on `pdfkit` for rendering and `pdf-lib` for static-layer preparation (`prepareTemplate`).
 - `packages/types` (`@template-goblin/types`): Shared TypeScript type definitions, schemas, and interfaces.
 - `packages/ui` (`template-goblin-ui` on npm): React visual drag-and-drop template editor with live preview and canvas tools.
 - `packages/site`: Documentation and marketing website built with Vite and React Router.
@@ -56,19 +56,19 @@ const data = {
   },
   tables: {
     lineItems: [
-      { description: 'Cloud Hosting (Monthly)', qty: 1, rate: '$250.00', amount: '$250.00' },
-      { description: 'Consulting Services', qty: 10, rate: '$100.00', amount: '$1,000.00' },
+      { description: 'Cloud Hosting (Monthly)', qty: '1', rate: '$250.00', amount: '$250.00' },
+      { description: 'Consulting Services', qty: '10', rate: '$100.00', amount: '$1,000.00' },
     ],
   },
   images: {
     customerAvatar: 'https://example.com/avatar.png', // or base64 data URI
   },
-  conditionals: {
-    isPaid: true,
+  links: {
+    verifyUrl: 'https://example.com/verify/INV-2026-001',
   },
 }
 
-// 3. Generate PDF byte array (Uint8Array)
+// 3. Generate PDF Buffer
 const pdfBytes = await generatePDF(template, data)
 
 // 4. Save to disk or stream over HTTP
@@ -111,22 +111,22 @@ Loads and validates a `.tgbl` template archive into a reusable in-memory `Loaded
 Merges dynamic JSON data into a loaded template and produces a PDF.
 - **Parameters**:
   - `template: LoadedTemplate`
-  - `data: InputJSON` (dynamic fields: `texts`, `tables`, `images`, `conditionals`)
-  - `options?: GeneratePDFOptions`
-- **Returns**: `Promise<Uint8Array>` (the raw PDF bytes).
+  - `data: InputJSON` (dynamic fields: `texts`, `tables`, `images`, `links`)
+  - `options?: GeneratePDFOptions` (`imageFetchTimeoutMs?: number`, `imageResolveConcurrency?: number`, `maxRenderPages?: number` [default: 500; set e.g. 1000 or Infinity for large datasets])
+- **Returns**: `Promise<Buffer>` (the raw PDF bytes).
 
 ### `prepareTemplate(template)` & `generatePreparedPDF(prepared, data)`
 Compiles a loaded template into an optimized intermediate structure to achieve maximum generation throughput.
 - **Parameters**: `template: LoadedTemplate`
-- **Returns**: `PreparedTemplate`
+- **Returns**: `Promise<PreparedTemplate>`
 
 ### `generateBatchPDF(template, records, options?)`
 Renders a batch of documents concurrently with bounded memory and concurrency.
 - **Parameters**:
   - `template: LoadedTemplate`
   - `records: InputJSON[]`
-  - `options?: BatchOptions` (e.g. `concurrency: number`, `onProgress?: (index: number) => void`)
-- **Returns**: `Promise<BatchResult>`
+  - `options?: BatchOptions` (e.g. `concurrency: number`, `onProgress?: (index: number, total: number) => void`)
+- **Returns**: `Promise<BatchResult[]>`
 
 ### `generateAndStore(template, data, storageProvider, options)`
 Generates a PDF and immediately uploads it to cloud storage (S3, Cloudflare R2, MinIO, etc.) without writing temporary files to disk.
@@ -137,10 +137,10 @@ Generates a PDF and immediately uploads it to cloud storage (S3, Cloudflare R2, 
   - `options: GenerateAndStoreOptions`
 - **Returns**: `Promise<StoreResult>` (storage URL, ETag, key).
 
-### `validateManifest(raw)`
-Validates an unverified manifest object against the TemplateGoblin manifest schema.
-- **Parameters**: `raw: unknown`
-- **Returns**: `ValidationResult` (`valid: boolean`, `errors: ValidationError[]`).
+### `validateManifest(manifest)`
+Validates a `TemplateManifest` against schema, band, and global `jsonKey` uniqueness rules.
+- **Parameters**: `manifest: TemplateManifest`
+- **Returns**: `void` — throws `TemplateGoblinError` on the first violation. Also invoked automatically by `loadTemplate`, `prepareTemplate`, and `generatePDF`.
 
 ## Data Structure (`InputJSON`)
 
@@ -148,14 +148,14 @@ Dynamic data passed to `generatePDF` conforms to:
 
 ```typescript
 interface InputJSON {
-  /** Text variables mapped to field IDs or binding names */
-  texts?: Record<string, string | number>
-  /** Dynamic tables mapped to table field IDs */
-  tables?: Record<string, Array<Record<string, unknown>>>
-  /** Dynamic images (URL, data URI, or raw base64) */
-  images?: Record<string, string>
-  /** Conditional visibility flags */
-  conditionals?: Record<string, boolean>
+  /** Text variables mapped to dynamic jsonKeys */
+  texts?: Record<string, string>
+  /** Dynamic tables mapped to dynamic jsonKeys */
+  tables?: Record<string, Array<Record<string, string>>>
+  /** Dynamic images (Buffer, URL, path, data URI, or base64) */
+  images?: Record<string, ImageInput>
+  /** Dynamic hyperlink URLs (https, http, mailto, tel) */
+  links?: Record<string, string>
 }
 ```
 
@@ -163,8 +163,9 @@ interface InputJSON {
 
 A `.tgbl` file is a ZIP archive containing:
 1. `manifest.json`: JSON document describing pages, dimensions, element coordinates, typography, and bindings.
-2. `fonts/`: Bundled custom font files (`.ttf`, `.otf`, `.woff`, `.woff2`).
-3. `images/`: Bundled static image assets (`.png`, `.jpg`, `.svg`).
+2. `fonts/`: Bundled custom font files (`.ttf`).
+3. `images/`: Bundled static image assets (`.png`, `.jpg`, `.jpeg`).
+4. `placeholders/`: Bundled preview images for dynamic image fields (`.png`, `.jpg`, `.jpeg`).
 
 ### Coordinate System
 - Origin `(0, 0)` is at the **top-left corner** of each page.
@@ -177,6 +178,7 @@ A `.tgbl` file is a ZIP archive containing:
 
 - [Documentation Home](https://jaiminpatel345.github.io/template-goblin/docs/): Architecture overview and concepts.
 - [Template Examples](https://jaiminpatel345.github.io/template-goblin/examples): Pre-built template showcases, downloadable .tgbl files, and playground deep-links.
+- [Element Types](https://jaiminpatel345.github.io/template-goblin/docs/element-types): Text, Image, and Table element properties, overflow modes, and dynamic pagination.
 - [SDK & API Reference](https://jaiminpatel345.github.io/template-goblin/docs/sdk): Complete Node.js / TypeScript SDK documentation, methods, and framework setups.
 - [Template Schema](https://jaiminpatel345.github.io/template-goblin/docs/schema): Detailed JSON manifest schema specification, elements, styles, and bindings.
 - [.tgbl File Format](https://jaiminpatel345.github.io/template-goblin/docs/file-format): Structure and packaging of .tgbl template archives.
@@ -202,5 +204,5 @@ When generating code or configurations for TemplateGoblin:
 1. **Never use Headless Browsers**: Do not import Puppeteer, Playwright, or jsdom. TemplateGoblin renders PDFs directly via `template-goblin`.
 2. **Pre-load Templates**: Always instruct users to run `const template = await loadTemplate(...)` once during application bootstrap, not inside every request handler.
 3. **Strict Coordinates**: Ensure elements define explicit `x`, `y`, `width`, and `height` in points. Content inside bounding boxes never overflows.
-4. **Data Contract**: Match keys in `data.texts`, `data.tables`, and `data.images` exactly with the field IDs defined in the template manifest.
-5. **Types Package**: Import types from `template-goblin` or `@template-goblin/types`.
+4. **Data Contract**: Match keys in `data.texts`, `data.tables`, `data.images`, and `data.links` exactly with the globally unique `jsonKey`s defined in the template manifest.
+5. **Types Package**: Import engine option/result types from `template-goblin` and manifest/input types (`TemplateManifest`, `InputJSON`, etc.) from `@template-goblin/types`.

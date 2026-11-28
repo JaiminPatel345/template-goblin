@@ -56,8 +56,8 @@ const data = {
   },
   tables: {
     lineItems: [
-      { description: 'Cloud Hosting (Monthly)', qty: 1, rate: '$250.00', amount: '$250.00' },
-      { description: 'Consulting Services', qty: 10, rate: '$100.00', amount: '$1,000.00' },
+      { description: 'Cloud Hosting (Monthly)', qty: '1', rate: '$250.00', amount: '$250.00' },
+      { description: 'Consulting Services', qty: '10', rate: '$100.00', amount: '$1,000.00' },
     ],
   },
   images: {
@@ -68,7 +68,7 @@ const data = {
   },
 }
 
-// 3. Generate PDF byte array (Uint8Array)
+// 3. Generate PDF Buffer
 const pdfBytes = await generatePDF(template, data)
 
 // 4. Save to disk or stream over HTTP
@@ -118,14 +118,14 @@ Merges dynamic JSON data into a loaded template and produces a PDF.
 ### `prepareTemplate(template)` & `generatePreparedPDF(prepared, data)`
 Compiles a loaded template into an optimized intermediate structure to achieve maximum generation throughput.
 - **Parameters**: `template: LoadedTemplate`
-- **Returns**: `PreparedTemplate`
+- **Returns**: `Promise<PreparedTemplate>`
 
 ### `generateBatchPDF(template, records, options?)`
 Renders a batch of documents concurrently with bounded memory and concurrency.
 - **Parameters**:
   - `template: LoadedTemplate`
   - `records: InputJSON[]`
-  - `options?: BatchOptions` (e.g. `concurrency: number`, `onProgress?: (index: number) => void`)
+  - `options?: BatchOptions` (e.g. `concurrency: number`, `onProgress?: (index: number, total: number) => void`)
 - **Returns**: `Promise<BatchResult[]>`
 
 ### `generateAndStore(template, data, storageProvider, options)`
@@ -178,6 +178,7 @@ A `.tgbl` file is a ZIP archive containing:
 
 - [Documentation Home](https://jaiminpatel345.github.io/template-goblin/docs/): Architecture overview and concepts.
 - [Template Examples](https://jaiminpatel345.github.io/template-goblin/examples): Pre-built template showcases, downloadable .tgbl files, and playground deep-links.
+- [Element Types](https://jaiminpatel345.github.io/template-goblin/docs/element-types): Text, Image, and Table element properties, overflow modes, and dynamic pagination.
 - [SDK & API Reference](https://jaiminpatel345.github.io/template-goblin/docs/sdk): Complete Node.js / TypeScript SDK documentation, methods, and framework setups.
 - [Template Schema](https://jaiminpatel345.github.io/template-goblin/docs/schema): Detailed JSON manifest schema specification, elements, styles, and bindings.
 - [.tgbl File Format](https://jaiminpatel345.github.io/template-goblin/docs/file-format): Structure and packaging of .tgbl template archives.
@@ -203,5 +204,5 @@ When generating code or configurations for TemplateGoblin:
 1. **Never use Headless Browsers**: Do not import Puppeteer, Playwright, or jsdom. TemplateGoblin renders PDFs directly via `template-goblin`.
 2. **Pre-load Templates**: Always instruct users to run `const template = await loadTemplate(...)` once during application bootstrap, not inside every request handler.
 3. **Strict Coordinates**: Ensure elements define explicit `x`, `y`, `width`, and `height` in points. Content inside bounding boxes never overflows.
-4. **Data Contract**: Match keys in `data.texts`, `data.tables`, and `data.images` exactly with the field IDs defined in the template manifest.
-5. **Types Package**: Import types from `template-goblin` or `@template-goblin/types`.
+4. **Data Contract**: Match keys in `data.texts`, `data.tables`, `data.images`, and `data.links` exactly with the globally unique `jsonKey`s defined in the template manifest.
+5. **Types Package**: Import engine option/result types from `template-goblin` and manifest/input types (`TemplateManifest`, `InputJSON`, etc.) from `@template-goblin/types`.
