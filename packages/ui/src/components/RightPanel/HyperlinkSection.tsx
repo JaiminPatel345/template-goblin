@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FieldDefinition, Hyperlink } from '@template-goblin/types'
-import { isSafeKey, isValidHyperlinkUrl } from '@template-goblin/types'
+import { isValidHyperlinkUrl } from '@template-goblin/types'
 import { useTemplateStore } from '../../store/templateStore.js'
+import { JsonKeyInput } from './JsonKeyInput.js'
 
 /**
  * Hyperlink editor (#87) — a self-contained Properties-panel section
@@ -39,7 +40,6 @@ export function HyperlinkSection({ field }: Props) {
   const initialUrl = link?.mode === 'static' ? link.url : ''
   const initialKey = link?.mode === 'dynamic' ? link.jsonKey : ''
   const [urlDraft, setUrlDraft] = useState(initialUrl)
-  const [keyDraft, setKeyDraft] = useState(initialKey)
   const [error, setError] = useState<string | null>(null)
 
   function setMode(next: Mode) {
@@ -47,7 +47,6 @@ export function HyperlinkSection({ field }: Props) {
     if (next === 'none') {
       updateField(field.id, { hyperlink: undefined })
       setUrlDraft('')
-      setKeyDraft('')
       return
     }
     if (next === 'static') {
@@ -56,7 +55,6 @@ export function HyperlinkSection({ field }: Props) {
       return
     }
     updateField(field.id, { hyperlink: { mode: 'dynamic', jsonKey: '' } })
-    setKeyDraft('')
   }
 
   function commitStaticUrl() {
@@ -74,21 +72,6 @@ export function HyperlinkSection({ field }: Props) {
     }
     setError(null)
     updateField(field.id, { hyperlink: { mode: 'static', url: trimmed } })
-  }
-
-  function commitDynamicKey() {
-    const trimmed = keyDraft.trim()
-    if (trimmed.length === 0) {
-      updateField(field.id, { hyperlink: undefined })
-      setError(null)
-      return
-    }
-    if (!isSafeKey(trimmed)) {
-      setError('Key must match /^[A-Za-z_][A-Za-z0-9_]*$/.')
-      return
-    }
-    setError(null)
-    updateField(field.id, { hyperlink: { mode: 'dynamic', jsonKey: trimmed } })
   }
 
   return (
@@ -130,16 +113,18 @@ export function HyperlinkSection({ field }: Props) {
       {mode === 'dynamic' && (
         <div className="tg-form-row">
           <label htmlFor={`hyperlink-key-${field.id}`}>JSON key (under links.)</label>
-          <input
+          <JsonKeyInput
             id={`hyperlink-key-${field.id}`}
-            className="tg-input"
-            type="text"
+            value={initialKey}
+            fieldId={field.id}
+            kind="hyperlink"
             placeholder="profile_url"
-            value={keyDraft}
-            onChange={(e) => setKeyDraft(e.target.value)}
-            onBlur={commitDynamicKey}
-            spellCheck={false}
-            data-testid="hyperlink-dynamic-key"
+            testId="hyperlink-dynamic-key"
+            errorTestId="hyperlink-error"
+            onCommit={(jsonKey) =>
+              updateField(field.id, { hyperlink: { mode: 'dynamic', jsonKey } })
+            }
+            onClear={() => updateField(field.id, { hyperlink: undefined })}
           />
         </div>
       )}

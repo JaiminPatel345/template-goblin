@@ -9,6 +9,7 @@ import {
   applyRedo,
   type HistorySnapshot,
 } from './history.js'
+import { collectUsedJsonKeys, resolveUniqueJsonKey } from '../utils/jsonKeyUniqueness.js'
 import type {
   FieldDefinition,
   TemplateMeta,
@@ -382,20 +383,15 @@ export function getFieldDynamicMemo(
 
 /**
  * Pick a `jsonKey` for a newly-flipped-to-dynamic field that doesn't collide
- * with any existing dynamic field's key (within the same type bucket — text,
- * image, table). Used by `setFieldMode` (GH #26).
+ * with any existing dynamic field's key or hyperlink key anywhere in the
+ * template (all types, body + header/footer bands). Used by `setFieldMode` (GH #26, #205).
  */
 function generateDefaultJsonKey(
   type: FieldDefinition['type'],
   fields: FieldDefinition[],
   excludeId: string,
 ): string {
-  const used = new Set<string>()
-  for (const f of fields) {
-    if (f.id === excludeId) continue
-    if (f.type !== type) continue
-    if (f.source?.mode === 'dynamic' && f.source.jsonKey) used.add(f.source.jsonKey)
-  }
+  const used = collectUsedJsonKeys(fields, [], [], { fieldId: excludeId, kind: 'source' })
   const base = type === 'text' ? 'text' : type === 'image' ? 'image' : 'table'
   let n = 1
   while (used.has(`${base}_${n}`)) n++
@@ -1126,8 +1122,23 @@ export const useTemplateStore = create<TemplateState>()(
         const inFooter = state.footer?.fields.find((f) => f.id === id)
         const field = state.fields.find((f) => f.id === id) ?? inHeader ?? inFooter
         if (!field) return null
+        const cloned = structuredClone(field)
+        const used = collectUsedJsonKeys(
+          state.fields,
+          state.header?.fields ?? [],
+          state.footer?.fields ?? [],
+        )
+        if (cloned.source?.mode === 'dynamic' && cloned.source.jsonKey) {
+          const nextKey = resolveUniqueJsonKey(cloned.source.jsonKey, used)
+          used.set(nextKey, cloned.label || cloned.type)
+          cloned.source = { ...cloned.source, jsonKey: nextKey }
+        }
+        if (cloned.hyperlink?.mode === 'dynamic' && cloned.hyperlink.jsonKey) {
+          const nextLinkKey = resolveUniqueJsonKey(cloned.hyperlink.jsonKey, used)
+          cloned.hyperlink = { ...cloned.hyperlink, jsonKey: nextLinkKey }
+        }
         const newField: FieldDefinition = {
-          ...structuredClone(field),
+          ...cloned,
           id: generateId(),
           x: field.x + 20,
           y: field.y + 20,

@@ -6,6 +6,7 @@ export interface FieldCreationDynamicInputsProps {
   prefix: string
   jsonKey: string
   onJsonKeyChange: (val: string) => void
+  jsonKeyWarning?: string | null
   required: boolean
   onRequiredChange: (val: boolean) => void
   placeholder: string
@@ -25,6 +26,7 @@ export function FieldCreationDynamicInputs({
   prefix,
   jsonKey,
   onJsonKeyChange,
+  jsonKeyWarning,
   required,
   onRequiredChange,
   placeholder,
@@ -54,6 +56,15 @@ export function FieldCreationDynamicInputs({
                 data-testid="create-popup-json-key"
               />
             </div>
+            {jsonKeyWarning && (
+              <div
+                role="alert"
+                data-testid="create-popup-jsonkey-warning"
+                style={{ fontSize: 11, color: 'var(--error)', lineHeight: 1.35, marginTop: 4 }}
+              >
+                {jsonKeyWarning}
+              </div>
+            )}
           </label>
 
           <div className="tg-field-row">

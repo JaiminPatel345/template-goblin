@@ -1,6 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState, useCallback } from 'react'
 import type { TableHeightMode } from '@template-goblin/types'
 import { isSafeKey } from '@template-goblin/types'
+import { useTemplateStore } from '../../store/templateStore.js'
+import { collectUsedJsonKeys, resolveUniqueJsonKey } from '../../utils/jsonKeyUniqueness.js'
+import { showToast } from '../../utils/toast.js'
 import { CloseIcon } from '../icons/index.js'
 import { OptionSelector } from '../OptionSelector.js'
 import { StaticImagePicker } from './StaticImagePicker.js'
@@ -39,25 +42,44 @@ export function FieldCreationPopup({
 
   const effectiveTableHeightMode: TableHeightMode = mode === 'static' ? 'fixed' : tableHeightMode
 
+  const fields = useTemplateStore((s) => s.fields)
+  const headerFields = useTemplateStore((s) => s.header?.fields)
+  const footerFields = useTemplateStore((s) => s.footer?.fields)
+  const usedKeys = useMemo(
+    () => collectUsedJsonKeys(fields, headerFields ?? [], footerFields ?? []),
+    [fields, headerFields, footerFields],
+  )
+
+  const trimmedKey = jsonKey.trim()
+  const existingOwner = mode === 'dynamic' && trimmedKey ? usedKeys.get(trimmedKey) : undefined
+  const jsonKeyWarning = existingOwner
+    ? `Key "${trimmedKey}" already exists (${existingOwner}). On create, it will be updated to "${resolveUniqueJsonKey(trimmedKey, usedKeys)}".`
+    : null
+
   const commit = useCallback(() => {
     if (!label.trim()) {
       setError('Label is required.')
       return
     }
     if (mode === 'dynamic') {
-      if (!jsonKey.trim()) {
+      if (!trimmedKey) {
         setError('JSON key is required for dynamic fields.')
         return
       }
-      if (!isSafeKey(jsonKey.trim())) {
+      if (!isSafeKey(trimmedKey)) {
         setError(
           'Invalid JSON key — use letters, digits, and underscores only (and not a reserved name).',
         )
         return
       }
+      let finalKey = trimmedKey
+      if (usedKeys.has(trimmedKey)) {
+        finalKey = resolveUniqueJsonKey(trimmedKey, usedKeys)
+        showToast(`Key "${trimmedKey}" already exists — your key is "${finalKey}".`, 'info')
+      }
       onConfirm(label.trim(), {
         mode: 'dynamic',
-        jsonKey: jsonKey.trim(),
+        jsonKey: finalKey,
         required,
         placeholder: required ? '' : placeholder,
         trim: draft.type === 'text' ? trim : undefined,
@@ -81,8 +103,9 @@ export function FieldCreationPopup({
     label,
     draft.type,
     mode,
-    tableHeightMode,
-    jsonKey,
+    effectiveTableHeightMode,
+    trimmedKey,
+    usedKeys,
     required,
     placeholder,
     trim,
@@ -212,6 +235,7 @@ export function FieldCreationPopup({
             prefix={prefix}
             jsonKey={jsonKey}
             onJsonKeyChange={setJsonKey}
+            jsonKeyWarning={jsonKeyWarning}
             required={required}
             onRequiredChange={setRequired}
             placeholder={placeholder}

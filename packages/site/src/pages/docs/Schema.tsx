@@ -112,7 +112,8 @@ export function Schema() {
             <code>source</code>,
             <span>
               <code>{`{ mode: 'static', value }`}</code> or{' '}
-              <code>{`{ mode: 'dynamic', jsonKey }`}</code>.
+              <code>{`{ mode: 'dynamic', jsonKey }`}</code>. Dynamic <code>jsonKey</code> values
+              must be globally unique across all fields, header/footer bands, and dynamic links.
             </span>,
           ],
           [

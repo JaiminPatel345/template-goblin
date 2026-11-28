@@ -4,8 +4,9 @@ import type {
   TableFieldStyle,
   TableHeightMode,
 } from '@template-goblin/types'
-import { isSafeKey, resolveTableHeightMode } from '@template-goblin/types'
+import { resolveTableHeightMode } from '@template-goblin/types'
 import { HyperlinkSection } from './HyperlinkSection.js'
+import { JsonKeyInput } from './JsonKeyInput.js'
 import { useTemplateStore } from '../../store/templateStore.js'
 import { InfoTip } from './TextFieldProps.js'
 import { NumberInput } from '../NumberInput.js'
@@ -78,14 +79,10 @@ export function LoopFieldProps({ field }: Props) {
         placeholder: unknown
       })
     : null
-  const displayKey = dynamicSource?.jsonKey ?? ''
-
-  function onJsonKeyChange(value: string) {
-    const cleaned = value.replace(/^tables\./, '')
-    if (cleaned !== '' && !isSafeKey(cleaned)) return
+  function onJsonKeyCommit(jsonKey: string) {
     if (!dynamicSource) return
     updateField(field.id, {
-      source: { ...dynamicSource, jsonKey: cleaned },
+      source: { ...dynamicSource, jsonKey },
     } as Partial<FieldDefinition>)
   }
 
@@ -99,20 +96,17 @@ export function LoopFieldProps({ field }: Props) {
       <div className="tg-panel-section">
         <div className="tg-panel-section-title">Table Properties</div>
 
-        {isDynamic && (
+        {isDynamic && dynamicSource && (
           <div className="tg-form-row">
             <label>JSON Key</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
-                tables.
-              </span>
-              <input
-                className="tg-input"
-                data-testid="loop-jsonkey-input"
-                value={displayKey}
-                onChange={(e) => onJsonKeyChange(e.target.value)}
-              />
-            </div>
+            <JsonKeyInput
+              prefix="tables."
+              value={dynamicSource.jsonKey}
+              fieldId={field.id}
+              kind="source"
+              testId="loop-jsonkey-input"
+              onCommit={onJsonKeyCommit}
+            />
           </div>
         )}
 

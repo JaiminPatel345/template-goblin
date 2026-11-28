@@ -16,6 +16,9 @@ Core utility routines for the builder UI, handling `.tgbl` ZIP packaging/unpacka
 - `diffJsonEdit(editedJson, originalProjection): JsonEditResult`
 - `surfaceError(action: string, error: unknown, alert?: boolean): string`
 - `runCorePreview(template: LoadedTemplate, inputData: InputJSON): Promise<Uint8Array>`
+- `collectUsedJsonKeys(fields, headerFields?, footerFields?, exclude?): Map<string, string>`
+- `resolveUniqueJsonKey(baseKey: string, usedKeys: ReadonlyMap<string, unknown> | ReadonlySet<string>): string`
+- `showToast(message: string, variant?: 'error' | 'success' | 'info', durationMs?: number): void`
 
 ## Invariants
 

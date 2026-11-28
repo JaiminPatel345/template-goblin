@@ -8,11 +8,11 @@ import type {
   TextAlign,
   VerticalAlign,
 } from '@template-goblin/types'
-import { isSafeKey } from '@template-goblin/types'
 import { useTemplateStore } from '../../store/templateStore.js'
 import { autoShrinkStaticField } from '../../utils/autoShrinkDispatch.js'
 import { InfoTip } from './InfoTip.js'
 import { AlignButtonGroup } from './AlignButtonGroup.js'
+import { JsonKeyInput } from './JsonKeyInput.js'
 import { GroupAssignmentSelect } from './GroupAssignmentSelect.js'
 import { TextTypographySection } from './TextTypographySection.js'
 
@@ -79,21 +79,15 @@ export function TextFieldProps({ field }: Props) {
   const staticValue = isStatic
     ? ((field.source as { mode: 'static'; value: string }).value ?? '')
     : ''
-  const displayKey = dynamicSource?.jsonKey ?? ''
 
   function onStaticValueChange(value: string) {
     updateField(field.id, { source: { mode: 'static', value } } as Partial<FieldDefinition>)
   }
 
-  function onJsonKeyChange(value: string) {
-    // Strip any `texts.` the user might have typed — we only store the suffix.
-    const cleaned = value.replace(/^texts\./, '')
-    // Reject keys that the core validator would reject (prototype pollution
-    // guard). Empty string is allowed during editing; `isSafeKey` rejects it.
-    if (cleaned !== '' && !isSafeKey(cleaned)) return
+  function onJsonKeyCommit(jsonKey: string) {
     if (!dynamicSource) return
     updateField(field.id, {
-      source: { ...dynamicSource, jsonKey: cleaned },
+      source: { ...dynamicSource, jsonKey },
     } as Partial<FieldDefinition>)
   }
 
@@ -153,19 +147,16 @@ export function TextFieldProps({ field }: Props) {
           </div>
         )}
 
-        {isDynamic && (
+        {isDynamic && dynamicSource && (
           <div className="tg-form-row">
             <label>JSON Key</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
-                texts.
-              </span>
-              <input
-                className="tg-input"
-                value={displayKey}
-                onChange={(e) => onJsonKeyChange(e.target.value)}
-              />
-            </div>
+            <JsonKeyInput
+              prefix="texts."
+              value={dynamicSource.jsonKey}
+              fieldId={field.id}
+              kind="source"
+              onCommit={onJsonKeyCommit}
+            />
           </div>
         )}
 

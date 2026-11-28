@@ -195,10 +195,7 @@ describe('validateManifest — field.hyperlink', () => {
     expect(() => validateManifest(m)).toThrow(TemplateGoblinError)
   })
 
-  it('allows the same dynamic jsonKey across two fields (no DUPLICATE check)', () => {
-    // The DUPLICATE_JSON_KEY check is per-type-per-source — hyperlink
-    // jsonKeys live in their own `links` bucket and may legitimately be
-    // shared by multiple fields (one URL covering several visuals).
+  it('rejects duplicate dynamic hyperlink jsonKey across two fields with DUPLICATE_JSON_KEY', () => {
     const m = makeManifest({
       fields: [
         {
@@ -211,7 +208,30 @@ describe('validateManifest — field.hyperlink', () => {
         },
       ],
     })
-    expect(() => validateManifest(m)).not.toThrow()
+    expect(() => validateManifest(m)).toThrow(TemplateGoblinError)
+    try {
+      validateManifest(m)
+    } catch (e) {
+      expect((e as TemplateGoblinError).code).toBe('DUPLICATE_JSON_KEY')
+    }
+  })
+
+  it('rejects dynamic hyperlink jsonKey colliding with a dynamic field jsonKey', () => {
+    const m = makeManifest({
+      fields: [
+        {
+          ...staticText('t1', 'a'),
+          source: { mode: 'dynamic', jsonKey: 'profile', required: true, placeholder: null },
+          hyperlink: { mode: 'dynamic', jsonKey: 'profile' },
+        },
+      ],
+    })
+    expect(() => validateManifest(m)).toThrow(TemplateGoblinError)
+    try {
+      validateManifest(m)
+    } catch (e) {
+      expect((e as TemplateGoblinError).code).toBe('DUPLICATE_JSON_KEY')
+    }
   })
 
   it('rejects a static URL containing newlines', () => {
