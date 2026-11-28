@@ -1,5 +1,50 @@
 # template-goblin-ui
 
+## 1.0.0
+
+### Major Changes
+
+- c1bc20e: chore: release v1.0.0
+
+### Minor Changes
+
+- aeaeb8c: Add table height mode architecture supporting fixed height, single-page dynamic expansion with vertical table clustering and push-down, and multi-page pagination with visual canvas indicators:
+  - Full page height continuation for multi-page tables respecting header/footer margins.
+  - Elements placed horizontally next to or on the same Y axis as the multi-page table on canvas render on the initial start page alongside the table.
+  - Trailing canvas elements render on the same page where the table completes when space is available.
+  - Canvas renders wavy tilted vertical break lines and unbounded indicator badge for multi-page tables.
+  - `options.maxRenderPages` safety ceiling defaulting to 500 for multi-page tables.
+  - Unified reusable `OptionSelector`, shared `useColorStore` state across `ColorPickerPopover` / `NullableColorInput`, visible button borders in light/dark themes, and wider viewport-safe scrollable `InfoTip` tooltips with group property explanations.
+
+- 7af272a: Implement strictly typed field groups (Issue #189)
+- 86ce55b: fix: fix font styling omission resulting in text wrapping inconsistencies, group properties drag-and-drop improvements, style syncing for groups, and font selection bug fixes.
+- d47d99a: Support universal unicode font fallback for currency symbols, fix bounding box right-alignment margins, remove unwanted image border in canvas, add URL-based example template loader, and add examples page and showcase to marketing site.
+
+### Patch Changes
+
+- 2eb6c5a: Backend render optimization: faster generation at scale plus canvas↔PDF parity fixes.
+
+  **template-goblin**
+  - New static/dynamic split API: `prepareTemplate(template)` renders the static layer (backgrounds, static fields/images, band chrome, page numbers) once into an in-memory base, and `generatePreparedPDF(prepared, data)` renders only the dynamic fields onto a transparent overlay composited over a copy of that base — the static image streams are byte-copied, never re-decoded. ~28% faster per call on asset-heavy templates. Safe by construction: the fast path runs only when provably equivalent to a full render (gated on no multiPage table, no dynamic hyperlink, static-below-dynamic z-order, and some static content to cache) and otherwise falls back transparently to `generatePDF`.
+  - `generateBatchPDF` now uses a persistent worker pool instead of forking a fresh process per PDF (~314ms Node + PDFKit startup each). Workers deserialize the template once and stream jobs; per-job failures keep the worker alive, whole-pool death drains to failures instead of hanging. ~4.4× faster on a 50-PDF batch, and workers adopt the prepared path lazily so the wins compound.
+
+  **Canvas↔PDF parity fixes (both renderers)**
+  - Table zebra striping (`oddRowStyle` / `evenRowStyle`) is now honored — previously dead in both the canvas and the PDF renderer.
+  - Table cell vertical-align (top/middle/bottom), per-column header style, and single-line cell overflow now match the PDF: the canvas was centering and wrapping where the PDF aligns and truncates.
+  - Image `fit` with a missing/malformed value now falls back to `contain` instead of rendering a blank box in the PDF.
+  - Text background corners are square when a user fill is set (matching the PDF), and the page-number stamp resolves its font through the safe font-name path.
+
+- 55fb586: Respect Max Rows constraint and bounding box height limits for text fields (Fixes #187)
+- 79c2883: Page-size step: when the custom width/height match a known preset, show a
+  small "Same as A4" hint beneath the inputs (#118). The custom fields pre-fill
+  with 595 × 842 — which is A4 — but nothing told the user that; the hint now
+  makes it clear (and reads "Same as A4 (landscape)" for rotated dimensions). It
+  appears in both the add-page / onboarding picker and the post-image-upload
+  page-size dialog.
+- 2925b39: docs: align visual editor guide, schema, SDK reference, file format, and llm.txt with current playground and core behavior
+- 44c4c40: fix: text getting out of box on vertically which violate rule that text NEVER go outside the box
+- c9a990d: fix: enforce global jsonKey uniqueness across all field types, header/footer bands, and dynamic hyperlinks with inline warning, auto-rename on blur, and floating toast notification
+
 ## 0.6.0
 
 ### Minor Changes
