@@ -81,7 +81,7 @@ export function JsonKeyInput({
     if (existingOwner) {
       const nextAvailable = resolveUniqueJsonKey(trimmed, usedKeys)
       setWarning(
-        `Key "${trimmed}" already exists (${existingOwner}). Change it or it will be updated to "${nextAvailable}".`,
+        `Key "${trimmed}" is already used by ${existingOwner}. Change it or it will be updated to "${nextAvailable}".`,
       )
       return
     }
