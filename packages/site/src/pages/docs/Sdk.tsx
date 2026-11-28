@@ -64,9 +64,22 @@ const ERROR_ROWS: [string, string][] = [
   ['MISSING_ASSET', 'A referenced font or image is not in the archive'],
   ['MISSING_REQUIRED_FIELD', 'A required field has no value in the input JSON'],
   ['INVALID_DATA_TYPE', 'Wrong type for a field (e.g. string where an array is expected)'],
-  ['MAX_PAGES_EXCEEDED', 'A multi-page table needs more pages than maxPages allows'],
+  ['INVALID_TABLE_ROW', 'A table row does not match the table’s column schema'],
+  ['MAX_PAGES_EXCEEDED', 'A multi-page table needs more pages than maxRenderPages allows'],
   ['FONT_LOAD_FAILED', 'A font file is corrupt or invalid'],
   ['PDF_GENERATION_FAILED', 'PDFKit raised an error while rendering'],
+  ['SAVE_FAILED', 'Writing or packaging the .tgbl archive failed'],
+  ['INVALID_SOURCE_MODE', 'Field source.mode is missing or not "static" | "dynamic"'],
+  ['INVALID_STATIC_VALUE', 'Static field value has the wrong shape for its field type'],
+  ['MISSING_STATIC_IMAGE_FILE', 'Static image filename is missing from images/ in the archive'],
+  [
+    'MISSING_PLACEHOLDER_IMAGE_FILE',
+    'Dynamic image placeholder filename is missing from placeholders/',
+  ],
+  ['INVALID_DYNAMIC_SOURCE', 'Dynamic field source is missing a valid jsonKey or placeholder'],
+  ['DUPLICATE_JSON_KEY', 'Two dynamic fields or hyperlinks share the same jsonKey'],
+  ['FIELD_OVERLAPS_BAND', 'A body field overlaps the enabled header or footer band'],
+  ['PAGE_NUMBER_PLACEMENT_INVALID', 'pageNumber placement points to a disabled header/footer'],
   ['INVALID_ARGUMENT', 'An argument passed to a library function was invalid'],
 ]
 
@@ -131,12 +144,32 @@ export function Sdk() {
             'Check input JSON against the template; returns { valid, errors }.',
           ],
           [
+            <code>validateManifest(manifest)</code>,
+            'Validate a TemplateManifest against schema, band, and global jsonKey rules.',
+          ],
+          [
+            <code>prepareTemplate(template)</code>,
+            'Pre-render static layers once into a reusable PreparedTemplate.',
+          ],
+          [
+            <code>generatePreparedPDF(prepared, data, opts?)</code>,
+            'High-speed render using a PreparedTemplate.',
+          ],
+          [
             <code>readManifest(path)</code>,
             'Read only the manifest (no assets) — fast for listing or validation.',
           ],
           [
             <code>saveTemplate(manifest, assets, path)</code>,
             'Write a .tgbl ZIP from a manifest + assets.',
+          ],
+          [
+            <code>collectReferencedImageAssets(manifest)</code>,
+            'List all static and placeholder image filenames referenced by a manifest.',
+          ],
+          [
+            <code>subsetTemplateFonts(manifest, fonts)</code>,
+            'Subset embedded TTF fonts to only the Unicode code points used by static text.',
           ],
         ]}
       />
