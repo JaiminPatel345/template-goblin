@@ -54,7 +54,9 @@ html, body, #root {
 .tg-btn:disabled { @apply opacity-40 cursor-not-allowed; }
 .tg-btn:disabled:hover { background: var(--bg-elevated); }
 .tg-btn--danger { border-color: var(--border-strong); }
-.tg-btn--danger:hover { background: var(--error); color: #fff; border-color: var(--error); }
+.tg-btn--danger:hover,
+.tg-page-tab + .tg-btn--danger:focus-visible,
+.tg-page-tab:has(+ .tg-btn--danger:is(:hover, :focus-visible)) { background: var(--error); color: #fff; border-color: var(--error); }
 .tg-btn--primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
 .tg-btn--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
