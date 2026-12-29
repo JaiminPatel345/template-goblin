@@ -103,7 +103,7 @@ export function PageBar({
             }}
           >
             <button
-              className={`tg-btn ${currentPageId === tab.pageId ? 'tg-btn--active' : ''}`}
+              className={`tg-btn tg-page-tab ${currentPageId === tab.pageId ? 'tg-btn--active' : ''}`}
               style={{ fontSize: '11px', padding: '4px 12px', cursor: 'inherit' }}
               onClick={() => {
                 setCurrentPage(tab.pageId)

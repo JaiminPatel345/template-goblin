@@ -14,7 +14,7 @@ The primary WYSIWYG canvas area where users visually position, resize, rotate, a
 
 - `CanvasArea`: Main canvas wrapper component
 - `ContextMenu`: Contextual right-click menu for field actions
-- `PageBar`: Bottom page navigation bar with page addition and removal triggers
+- `PageBar`: Bottom page navigation bar with page addition and removal triggers. Hovering or keyboard-focusing a remove button highlights its page label without switching pages.
 - `FloatingSelectionToolbar`: Context-aware quick action bar pinned to active selection
 - `FieldCreationPopup`: Interactive modal for inserting configured text, image, and table fields
 - `TableHeightModePicker`: Mode selector button group for table height modes with dark/light theme contrast
